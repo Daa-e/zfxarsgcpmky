@@ -26,6 +26,8 @@ const CLANG_ARGS = [
   '-std=c++17', '-O1',
   // 함수 안 static 객체의 초기화 보호(원자 연산)를 이 대상에서는 만들 수 없다. 스레드가 없으니 필요도 없다.
   '-fno-threadsafe-statics',
+  // shared_ptr 참조 카운트 같은 원자 연산을 일반 연산으로 낮춘다. 없으면 백엔드가 AtomicLoadAdd 를 만들지 못해 죽는다.
+  '-mthread-model', 'single',
   '-o', 'test.o', '-x', 'c++', 'test.cc',
 ];
 
@@ -39,7 +41,8 @@ async function compile(code) {
   sink = diag;
   try {
     await api.ready;
-    api.memfs.addFile('test.cc', code + STUBS);
+    // 문자열을 넘기면 글자마다 1바이트로 잘려 한글이 깨진다. (로 = U+B85C 의 끝 바이트가 \ 라서 주석 다음 줄을 먹는다)
+    api.memfs.addFile('test.cc', new TextEncoder().encode(code + STUBS));
     const clang = await api.getModule('clang');
     await api.run(clang, 'clang', ...CLANG_ARGS);
     await api.link('test.o', 'test.wasm');

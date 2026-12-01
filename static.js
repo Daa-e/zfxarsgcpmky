@@ -157,6 +157,10 @@
     }
     if ((m = url.match(/^\/api\/problems\/([A-H]\d{2})$/))) return DATA.problems[m[1]] || [];
     if (url === '/api/run') return run(JSON.parse(opt.body));
+    if (url === '/api/runcode') {   // 게임(game.js): 받은 코드를 그대로 한 번 실행한다.
+      runner = runner || new Runner();
+      return runner.run(String(JSON.parse(opt.body).code || ''), [''], 30000);
+    }
     return { error: 'unknown ' + url };
   }
 

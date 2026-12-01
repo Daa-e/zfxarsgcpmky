@@ -52,6 +52,8 @@ nav h1{font-size:18px;margin:0}
 .theme{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}
 .theme button{border:0;background:none;color:var(--mute);padding:5px 14px;cursor:pointer;font:inherit;font-size:13px}
 .theme button.on{background:var(--accent);color:var(--accent-fg);font-weight:600}
+.gamebtn{display:block;text-align:center;margin:0 0 12px;padding:8px;border:1px solid var(--accent);border-radius:10px;color:var(--accent);text-decoration:none;font-weight:700;font-size:14px}
+.gamebtn:hover,.gamebtn.cur{background:var(--accent);color:var(--accent-fg)}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .chip{border:1px solid var(--line);background:none;color:var(--fg);border-radius:99px;padding:2px 12px;cursor:pointer;font:inherit;font-size:13px}
 .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
@@ -152,6 +154,7 @@ input.blank.bad{border-color:var(--bad);background:#3a1616}
     <div class="navtop"><h1>C++</h1>
       <button class="icon" id="collapse" title="접기 (Ctrl+B)" aria-label="목록 접기"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="14" height="12" rx="2"/><path d="M7 3v12"/></svg></button></div>
     <div class="theme" id="theme"><button data-t="light">화이트</button><button data-t="dark">블랙</button></div>
+    <a class="gamebtn" id="gamebtn" href="#/game">🎮 게임으로 풀어보기</a>
     <div class="filters" id="filters"></div>
     <div id="list"></div>
   </nav>
@@ -159,6 +162,7 @@ input.blank.bad{border-color:var(--bad);background:#3a1616}
 </div>
 <script src="lib/marked.min.js"></script>
 <script src="static.js"></script>
+<script src="game.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -223,7 +227,7 @@ const solved = (n, p) => store.get(`solved:${n}:${p}`) === '1';
 function renderList(){
   const gs = ['전체','필수','권장','선택'];
   $('#filters').innerHTML = gs.map(g => `<button class="chip ${g===grade?'on':''}" data-g="${g}">${g}</button>`).join('');
-  document.querySelectorAll('.chip').forEach(b => b.onclick = () => { grade = b.dataset.g; renderList(); });
+  document.querySelectorAll('#filters .chip').forEach(b => b.onclick = () => { grade = b.dataset.g; renderList(); });
   const cur = location.hash.split('/')[2];
   let html = '', last = '';
   for (const n of notes.filter(n => grade==='전체' || n.grade===grade)) {
@@ -469,6 +473,9 @@ function resultHtml(r, p){
 }
 
 async function route(){
+  const game = location.hash === '#/game';
+  $('#gamebtn').classList.toggle('cur', game);
+  if (game) { window.showGame(); renderList(); return; }
   const m = location.hash.match(/^#\/note\/([A-H]\d{2})$/);
   if (m) await showNote(m[1]); else renderList();
 }
